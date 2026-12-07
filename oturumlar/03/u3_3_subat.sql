@@ -42,11 +42,11 @@ UPDATE hat_subat SET guzergah = 'TUZLA-TOPKAPI-CEVIZLIBAG' WHERE hat = '500T';
 -- yazım farkı üzerine yazılır (Tip 1), güzergahı değişen hattın eski sürümü kapanır (Tip 2), yeni hat eklenir.
 MERGE INTO lake.gold.dim_hat AS d
 USING hat_subat AS s
-ON ___                                       -- ① Boyut satırı ile Şubat satırı hangi kolonla eşleşir?
+ON d.hat = s.hat                                       -- ① Boyut satırı ile Şubat satırı hangi kolonla eşleşir?
 WHEN MATCHED AND trim(replace(d.guzergah, '"', '')) = s.guzergah   -- Tip 1
     THEN UPDATE SET guzergah = s.guzergah
 WHEN MATCHED AND trim(replace(d.guzergah, '"', '')) <> s.guzergah  -- Tip 2
-    THEN UPDATE SET gecerli_bitis = ___, guncel = false             -- ② Eski sürüm hangi gün sona erer?
+    THEN UPDATE SET gecerli_bitis = DATE '2024-01-31', guncel = false             -- ② Eski sürüm hangi gün sona erer?
 WHEN NOT MATCHED                                                    -- yeni hat
     THEN INSERT VALUES (s.hat, s.guzergah, s.yol_turu,
                         DATE '2024-02-01', DATE '9999-12-31', true);
@@ -74,7 +74,7 @@ SELECT month(f.gun) AS ay, f.hat, d.guzergah, sum(f.yolculuk) AS yolculuk
 FROM lake.gold.fact_hat_gunluk AS f
 JOIN lake.gold.dim_hat AS d
   ON f.hat = d.hat
- AND ___                                     -- ③ Günün tarihi, sürümün geçerlilik aralığında olmalı
+ AND f.gun BETWEEN d.gecerli_baslangic AND d.gecerli_bitis                                     -- ③ Günün tarihi, sürümün geçerlilik aralığında olmalı
 GROUP BY ALL;
 
 SELECT * FROM hat_aylik WHERE hat = '500T' ORDER BY ay;
@@ -84,9 +84,8 @@ SELECT count(*) AS satir, sum(yolculuk) AS yolculuk FROM hat_aylik;
 
 -- İleri görev: Ocak'ta çalışıp Şubat listesinde olmayan hatlar. Aşağıdaki /* ve */ satırlarını silin,
 -- ④ numaralı boşluğu doldurun. Bu hatların sürümü için ne yapılmalı? Cevabınızı sohbete yazın.
-/*
+
 SELECT hat, guzergah
 FROM lake.gold.dim_hat
-WHERE hat NOT IN (SELECT hat FROM ___)       -- ④ Şubat'ın hat listesi hangi tabloda?
+WHERE hat NOT IN (SELECT hat FROM hat_subat)       -- ④ Şubat'ın hat listesi hangi tabloda?
 ORDER BY hat;
-*/

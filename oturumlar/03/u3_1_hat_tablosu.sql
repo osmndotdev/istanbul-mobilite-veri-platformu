@@ -18,7 +18,7 @@ SELECT line_name,
        mode(road_type) AS yol_turu           -- mode: gruptaki en sık görülen değer
 FROM lake.silver.toplu_ulasim
 WHERE transition_date < DATE '2024-02-01'
-GROUP BY ___;                                -- ① Her hat tek satır olsun: hangi kolona göre gruplanır?
+GROUP BY line_name;                                -- ① Her hat tek satır olsun: hangi kolona göre gruplanır?
 
 -- Adım 2: anahtar tekil mi? İki sayı aynı olmalı.
 SELECT count(*) AS satir, count(DISTINCT line_name) AS hat
@@ -28,8 +28,8 @@ FROM hat;
 CREATE OR REPLACE TABLE yol_turu_ocak AS
 SELECT h.yol_turu, count(*) AS hat_sayisi, sum(t.yolculuk) AS yolculuk
 FROM hat_toplam AS t
-JOIN hat AS h ON ___                         -- ② İki tabloyu bağlayan koşul: iki tablonun hat kodu eşit
-GROUP BY ___;                                -- ③ Sonuçta her yol türü bir satır olsun: hangi kolon?
+JOIN hat AS h ON t.line_name = h.line_name                         -- ② İki tabloyu bağlayan koşul: iki tablonun hat kodu eşit
+GROUP BY h.yol_turu;                                -- ③ Sonuçta her yol türü bir satır olsun: hangi kolon?
 
 SELECT * FROM yol_turu_ocak ORDER BY yolculuk DESC;
 
@@ -39,10 +39,9 @@ FROM yol_turu_ocak;
 
 -- İleri görev: Şubat'ta çalışıp Ocak'ın hat tablosunda olmayan hatlar. Aşağıdaki /* ve */ satırlarını silin,
 -- ④ numaralı boşluğu doldurun. IN bir değerin listede olup olmadığına bakar; listeyi bir alt sorgu da verebilir.
-/*
+
 SELECT DISTINCT line_name
 FROM lake.silver.toplu_ulasim
 WHERE transition_date >= DATE '2024-02-01'
-  AND line_name ___ (SELECT line_name FROM hat)   -- ④ Listede olmayanlar: IN'in önüne hangi kelime gelir?
+  AND line_name NOT IN (SELECT line_name FROM hat)   -- ④ Listede olmayanlar: IN'in önüne hangi kelime gelir?
 ORDER BY line_name;
-*/

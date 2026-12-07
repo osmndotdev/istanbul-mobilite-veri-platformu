@@ -35,7 +35,7 @@ WITH hat_gun AS (
            sum(number_of_passenger) AS yolcu
     FROM lake.silver.toplu_ulasim
     WHERE transition_date < DATE '2024-02-01'
-    GROUP BY ___                             -- ① Bir satır bir hattın bir günü olsun: hangi iki kolon?
+    GROUP BY transition_date, line_name                             -- ① Bir satır bir hattın bir günü olsun: hangi iki kolon?
 )
 SELECT * FROM hat_gun;
 
@@ -47,9 +47,9 @@ SELECT (SELECT sum(yolculuk) FROM lake.gold.fact_hat_gunluk) AS fact,
 -- Rapor: Ocak'ta hafta içi günlük ortalaması en yüksek beş hat
 SELECT d.hat, d.guzergah, round(avg(f.yolculuk)) AS ortalama
 FROM lake.gold.fact_hat_gunluk AS f
-JOIN lake.gold.dim_tarih AS t ON ___         -- ② Fact ile tarih boyutunu bağlayan koşul
+JOIN lake.gold.dim_tarih AS t ON f.gun = t.gun         -- ② Fact ile tarih boyutunu bağlayan koşul
 JOIN lake.gold.dim_hat AS d ON f.hat = d.hat
-WHERE NOT t.___ AND NOT t.tatil              -- ③ Hafta sonunu gösteren kolon
+WHERE NOT t.hafta_sonu AND NOT t.tatil              -- ③ Hafta sonunu gösteren kolon
 GROUP BY d.hat, d.guzergah
 ORDER BY ortalama DESC
 LIMIT 5;
@@ -65,12 +65,11 @@ SELECT * FROM hat_aylik ORDER BY yolculuk DESC LIMIT 5;
 
 -- İleri görev: Ocak yolculuğunun yüzde kaçını en kalabalık 10 hat taşıyor? Aşağıdaki /* ve */ satırlarını silin,
 -- ④ numaralı boşluğu doldurun. CTE'nin adı sorguda iki kez kullanılır.
-/*
+
 WITH sirali AS (
     SELECT hat, yolculuk, row_number() OVER (ORDER BY yolculuk DESC) AS sira
     FROM hat_aylik
     WHERE ay = 1
 )
-SELECT round(100.0 * (SELECT sum(yolculuk) FROM sirali WHERE sira <= ___)   -- ④ Kaç hat?
+SELECT round(100.0 * (SELECT sum(yolculuk) FROM sirali WHERE sira <= 10)   -- ④ Kaç hat?
              / (SELECT sum(yolculuk) FROM sirali), 1) AS yuzde;
-*/
