@@ -5,3 +5,7 @@
 -- Saat bilgisini taşıyan modeli projede bulun ve ref ile okuyun.
 -- SELECT'i bu satırların altına yazın ve kaydedin (Ctrl+S).
 -- Çalıştırma, dbt terminalinde: dbt-core run --select toplu_ulasim+
+select transition_hour as saat,
+       sum(number_of_passage) as yolculuk
+from {{ ref('toplu_ulasim') }}
+group by transition_hour

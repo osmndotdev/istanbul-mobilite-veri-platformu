@@ -23,3 +23,16 @@ FROM kolon, unnest(k.value.inputFields) AS t(g);
 
 -- Örnek: hat boyutunun guzergah kolonu nereden geliyor? Uygulamanın sorgusu bu kalıpla yazılır.
 SELECT * FROM kolon_kokeni WHERE tablo = 'lake.gold.dim_hat' AND kolon = 'guzergah';
+
+-- Görev
+SELECT * FROM kolon_kokeni WHERE tablo = 'lake.gold.hat_aylik' AND kolon = 'yolculuk'; -- 1 sonuç
+  SELECT * FROM kolon_kokeni WHERE tablo = 'lake.gold.fact_hat_gunluk' AND kolon = 'yolculuk'; -- 1 sonuç
+    SELECT * FROM kolon_kokeni WHERE tablo = 'lake.silver.toplu_ulasim' AND kolon = 'number_of_passage'; -- 2 sonuç
+      SELECT * FROM kolon_kokeni WHERE tablo = 'lake.bronze.toplu_ulasim' AND kolon = 'number_of_passage'; -- Boş sonuç
+      SELECT * FROM kolon_kokeni WHERE tablo = 'lake.bronze.toplu_ulasim' AND kolon = 'transition_date'; -- Boş sonuç
+
+-- İleri Görev
+SELECT * FROM kolon_kokeni WHERE kaynak_tablo = 'lake.silver.toplu_ulasim' AND kaynak_kolon = 'number_of_passage'; -- 2 sonuç
+  SELECT * FROM kolon_kokeni WHERE kaynak_tablo = 'lake.gold.saatlik_yolculuk' AND kaynak_kolon = 'yolculuk'; -- Boş sonuç
+  SELECT * FROM kolon_kokeni WHERE kaynak_tablo = 'lake.gold.fact_hat_gunluk' AND kaynak_kolon = 'yolculuk'; -- 1 sonuç
+    SELECT * FROM kolon_kokeni WHERE kaynak_tablo = 'lake.gold.hat_aylik' AND kaynak_kolon = 'yolculuk'; -- Boş sonuç
