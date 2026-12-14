@@ -34,17 +34,18 @@ ORDER BY ort_oynama DESC;
 -- Performans notu. Her sorunun altındaki Cevap satırını doldurun; satırlar -- ile başlar.
 -- 1. Spark Adım 1'deki join için hangi stratejiyi seçti? Planın hangi satırında gördünüz, neden bu stratejiyi seçti?
 -- Cevap:
---     Broadcast stratejisini seçti ("BroadcastHashJoin" satırı), sort-merge seçmedi.
---     `SELECT count(*) AS dosya, round(avg(file_size_in_bytes) / 1024, 1) AS ort_kb FROM lake.gold.kopru_haftalik.files;`
---     sorgusunu çalıştırınca görüyoruz ki tablo 259,3 KB boyutunda olan tek bir dosyada saklanıyor. Spark, varsayılan olarak
---     10 MB ve üzeri boyuttaki tablolar için sort-merge join kullanır. Bizim lake.gold.kopru_haftalik tablomuzun boyutu
---     küçük olduğu için broadcast join kullanıldı.
+--     Broadcast stratejisini seçti ("BroadcastHashJoin" satırı), sort-merge seçmedi. Sorguya giren kaynak tablomuza yönelik
+--     `SELECT count(*) AS dosya, round(avg(file_size_in_bytes) / 1024, 1) AS ort_kb FROM lake.gold.kopru_saatlik.files;`
+--     sorgusunu çalıştırınca görüyoruz ki tablo 207,6 KB boyutunda olan tek bir dosyada saklanıyor. Spark, varsayılan olarak
+--     join'e giren iki tablodan ikisi de 10 MB ve üzeri ise sort-merge join kullanır. Bizde join'in iki tarafında da olan
+--     lake.gold.kopru_saatlik tablomuzun boyutu bu varsayılan değerden küçük olduğu için broadcast join kullanıldı.
 -- 2. lake.gold.kopru_haftalik kaç dosyadan oluşuyor? Bu tabloya partition ekler miydiniz? Neden?
 -- Cevap:
---     Bir önceki cevaptaki sorgunun gösterdiği üzere tablo 259,3 KB boyutunda olan tek bir dosyada saklanıyor. Bu tabloya
---     partition eklemezdim, çünkü partition daha çok her dosyanın yüzlerce MB büyüklüğünde olduğu durumlarda avantaj sağlar.
---     Zaten küçük olan bir tabloyu partition'layarak daha da küçük dosyalarda tutmak, ekstra dosya açma işlemlerine sebep
---     olacağı için performansı azaltırdı (bkz. Oturum 5, Uygulama 4).
+--     `SELECT count(*) AS dosya, round(avg(file_size_in_bytes) / 1024, 1) AS ort_kb FROM lake.gold.kopru_haftalik.files;`
+--     sorgusunun gösterdiği üzere yeni tablomuz 259,3 KB boyutunda olan tek bir dosyada saklanıyor. Bu tabloya partition
+--     eklemezdim, çünkü partition daha çok her parçanın yüzlerce MB büyüklüğünde olduğu durumlarda avantaj sağlar. Zaten
+--     küçük olan bir tabloyu partition'layarak daha da küçük dosyalarda tutmak, ekstra dosya açma işlemlerine sebep olacağı
+--     için performansı azaltırdı (bkz. Oturum 6, Uygulama 4).
 -- 3. Adım 2'nin sonucuna göre bakım ekibi geçen haftanın gece trafiğine hangi köprüde en az güvenebilir?
 -- Cevap:
 --     Sonuca göre verisine en az güvenilebilecek köprü Yavuz Sultan Selim Köprüsü. Bir önceki haftanın verisine kıyasla
